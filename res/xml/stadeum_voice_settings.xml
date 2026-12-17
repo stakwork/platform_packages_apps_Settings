@@ -5,6 +5,41 @@
     android:title="@string/stadeum_voice_settings_title">
 
     <PreferenceCategory
+        android:key="stadeum_voice_general_category"
+        android:title="@string/stadeum_voice_general_category">
+
+        <SwitchPreferenceCompat
+            android:key="stadeum_voice_enabled"
+            android:title="@string/stadeum_voice_enabled_title"
+            android:summary="@string/stadeum_voice_enabled_summary"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="stadeum_voice_home_pill"
+            android:title="@string/stadeum_voice_home_pill_title"
+            android:summary="@string/stadeum_voice_home_pill_summary"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_safety_category"
+        android:title="@string/stadeum_voice_safety_category">
+
+        <ListPreference
+            android:key="stadeum_voice_confirmation_policy"
+            android:title="@string/stadeum_voice_confirmation_policy_title"
+            android:entries="@array/stadeum_voice_confirmation_policy_entries"
+            android:entryValues="@array/stadeum_voice_confirmation_policy_values"
+            android:defaultValue="STANDARD" />
+
+        <Preference
+            android:key="stadeum_voice_policy_tiers"
+            android:title="@string/stadeum_voice_policy_tiers_title"
+            android:summary="@string/stadeum_voice_policy_tiers_summary"
+            android:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="stadeum_voice_models_category"
         android:title="@string/stadeum_voice_models_category">
 
@@ -29,6 +64,22 @@
             android:title="@string/stadeum_voice_model_dev_title"
             android:summary="@string/stadeum_voice_model_dev_summary"
             android:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_audit_category"
+        android:title="@string/stadeum_voice_audit_category">
+
+        <Preference
+            android:key="stadeum_voice_audit_integrity"
+            android:title="@string/stadeum_voice_audit_integrity_title"
+            android:summary="@string/stadeum_voice_audit_integrity_checking"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_audit_open"
+            android:title="@string/stadeum_voice_audit_open_title"
+            android:summary="@string/stadeum_voice_audit_open_summary" />
     </PreferenceCategory>
 
     <com.android.settingslib.widget.FooterPreference

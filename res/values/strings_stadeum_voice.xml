@@ -1,8 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stadeum_voice_settings_title">Stadeum Voice</string>
-    <string name="stadeum_voice_settings_summary_installed">Offline voice model installed</string>
-    <string name="stadeum_voice_settings_summary_not_installed">Download offline voice model (~55 MB)</string>
+    <string name="stadeum_voice_settings_summary_disabled">Disabled</string>
+    <string name="stadeum_voice_settings_summary_installed">Enabled · Offline voice model installed</string>
+    <string name="stadeum_voice_settings_summary_not_installed">Enabled · Download offline voice model (~55 MB)</string>
+
+    <!-- General toggles -->
+    <string name="stadeum_voice_general_category">General</string>
+    <string name="stadeum_voice_enabled_title">Enable Stadeum Voice</string>
+    <string name="stadeum_voice_enabled_summary">Allow on-device voice commands to read and change OS settings</string>
+    <string name="stadeum_voice_home_pill_title">Show home-screen voice pill</string>
+    <string name="stadeum_voice_home_pill_summary">Display the quick-launch voice pill in the home screen dock (synced with Home settings)</string>
+
+    <!-- Confirmation policy -->
+    <string name="stadeum_voice_safety_category">Safety &amp; confirmation policy</string>
+    <string name="stadeum_voice_confirmation_policy_title">Confirmation strictness</string>
+    <string name="stadeum_voice_policy_standard_summary">Standard · Safe toggles run immediately with Undo; sensitive &amp; destructive actions require unlock and confirmation</string>
+    <string name="stadeum_voice_policy_strict_summary">Strict · Every state-changing action (including toggles) requires unlock and confirmation; read queries run immediately</string>
+    <string name="stadeum_voice_policy_paranoid_summary">Paranoid · Every state-changing action requires confirmation and lock-screen read queries are disabled</string>
+    <string name="stadeum_voice_policy_tiers_title">Action safety tiers</string>
+    <string name="stadeum_voice_policy_tiers_summary">READ: status queries · TOGGLE: reversible settings with Undo · SENSITIVE: GrapheneOS security &amp; privacy settings (USB-C, Exploit Protection, permissions, Private DNS, VPN) · DESTRUCTIVE: opens system confirmation screen only</string>
+
+    <string-array name="stadeum_voice_confirmation_policy_entries">
+        <item>Standard (confirm sensitive &amp; destructive)</item>
+        <item>Strict (confirm all changes including toggles)</item>
+        <item>Paranoid (confirm all &amp; block lock-screen reads)</item>
+    </string-array>
+    <string-array name="stadeum_voice_confirmation_policy_values" translatable="false">
+        <item>STANDARD</item>
+        <item>STRICT</item>
+        <item>PARANOID</item>
+    </string-array>
+
+    <!-- Offline model management -->
     <string name="stadeum_voice_models_category">Offline speech recognition model</string>
     <string name="stadeum_voice_model_status_title">English streaming ASR + Silero VAD</string>
     <string name="stadeum_voice_model_status_installed">Installed (%1$s MB) · Ready for offline voice control</string>
@@ -20,4 +50,18 @@
     <string name="stadeum_voice_download_failed">Model download failed: %1$s</string>
     <string name="stadeum_voice_download_complete">Voice model installed and verified</string>
     <string name="stadeum_voice_model_removed">Voice model removed</string>
+
+    <!-- Local action audit log -->
+    <string name="stadeum_voice_audit_category">Local action audit log</string>
+    <string name="stadeum_voice_audit_integrity_title">Audit chain integrity</string>
+    <string name="stadeum_voice_audit_integrity_checking">Checking SHA-256 hash chain…</string>
+    <string name="stadeum_voice_audit_integrity_valid">Verified intact · %1$d entries · head %2$s</string>
+    <string name="stadeum_voice_audit_integrity_empty">Verified intact · No actions recorded yet</string>
+    <string name="stadeum_voice_audit_integrity_tampered">Integrity warning · Chain mismatch at #%1$d (%2$s)</string>
+    <string name="stadeum_voice_audit_integrity_unavailable">Audit log provider unavailable</string>
+    <string name="stadeum_voice_audit_open_title">View action audit log</string>
+    <string name="stadeum_voice_audit_open_summary">Search append-only local history of voice actions, confirmations, and denials</string>
+    <string name="stadeum_voice_audit_viewer_title">Voice action audit log</string>
+    <string name="stadeum_voice_audit_search_hint">Search actions, outcomes, tiers, or details…</string>
+    <string name="stadeum_voice_audit_no_matches">No matching audit entries</string>
 </resources>
