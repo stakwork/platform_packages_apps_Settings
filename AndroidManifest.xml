@@ -5352,6 +5352,20 @@
                 android:value="@string/menu_key_system"/>
         </activity>
 
+        <activity
+            android:name=".Settings$StadeumVoiceSettingsActivity"
+            android:label="@string/stadeum_voice_settings_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.stadeum.settings.VOICE_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.system.stadeumvoice.StadeumVoiceSettingsFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                android:value="@string/menu_key_system"/>
+        </activity>
+
         <activity android:name=".support.SupportDashboardActivity"
                   android:label="@string/page_tab_title_support"
                   android:icon="@drawable/ic_homepage_support"

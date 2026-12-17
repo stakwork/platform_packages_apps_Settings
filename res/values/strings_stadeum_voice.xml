@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stadeum_voice_settings_title">Stadeum Voice</string>
+    <string name="stadeum_voice_settings_summary_installed">Offline voice model installed</string>
+    <string name="stadeum_voice_settings_summary_not_installed">Download offline voice model (~55 MB)</string>
+    <string name="stadeum_voice_models_category">Offline speech recognition model</string>
+    <string name="stadeum_voice_model_status_title">English streaming ASR + Silero VAD</string>
+    <string name="stadeum_voice_model_status_installed">Installed (%1$s MB) · Ready for offline voice control</string>
+    <string name="stadeum_voice_model_status_not_installed">Not installed · Required for offline speech-to-text (~55 MB)</string>
+    <string name="stadeum_voice_model_status_downloading">Downloading %1$s…</string>
+    <string name="stadeum_voice_model_status_verifying">Verifying SHA-256 and installing…</string>
+    <string name="stadeum_voice_model_download_title">Download voice model</string>
+    <string name="stadeum_voice_model_redownload_title">Re-download voice model</string>
+    <string name="stadeum_voice_model_download_summary">Downloads Silero VAD and streaming English Zipformer int8 (~55 MB) with SHA-256 verification</string>
+    <string name="stadeum_voice_model_remove_title">Remove voice model</string>
+    <string name="stadeum_voice_model_remove_summary">Delete downloaded model files to free storage</string>
+    <string name="stadeum_voice_model_dev_title">Developer install path</string>
+    <string name="stadeum_voice_model_dev_summary">adb push &lt;pack-dir&gt; /data/system_ce/0/stadeum-voice/models/stadeum-asr-en-v1</string>
+    <string name="stadeum_voice_privacy_footer">Stadeum Voice runs 100% on-device in an isolated sandbox and holds zero internet permission. Models are downloaded only here in Settings, verified against pinned SHA-256 digests, and installed read-only.</string>
+    <string name="stadeum_voice_download_failed">Model download failed: %1$s</string>
+    <string name="stadeum_voice_download_complete">Voice model installed and verified</string>
+    <string name="stadeum_voice_model_removed">Voice model removed</string>
+</resources>

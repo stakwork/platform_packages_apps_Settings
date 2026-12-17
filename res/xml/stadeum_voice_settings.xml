@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="stadeum_voice_settings_screen"
+    android:title="@string/stadeum_voice_settings_title">
+
+    <PreferenceCategory
+        android:key="stadeum_voice_models_category"
+        android:title="@string/stadeum_voice_models_category">
+
+        <Preference
+            android:key="stadeum_voice_model_status"
+            android:title="@string/stadeum_voice_model_status_title"
+            android:summary="@string/stadeum_voice_model_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_model_download"
+            android:title="@string/stadeum_voice_model_download_title"
+            android:summary="@string/stadeum_voice_model_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_model_remove"
+            android:title="@string/stadeum_voice_model_remove_title"
+            android:summary="@string/stadeum_voice_model_remove_summary" />
+
+        <Preference
+            android:key="stadeum_voice_model_dev_path"
+            android:title="@string/stadeum_voice_model_dev_title"
+            android:summary="@string/stadeum_voice_model_dev_summary"
+            android:selectable="false" />
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="stadeum_voice_privacy_footer"
+        android:title="@string/stadeum_voice_privacy_footer"
+        android:selectable="false" />
+</PreferenceScreen>
