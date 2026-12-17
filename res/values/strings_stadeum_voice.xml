@@ -11,6 +11,8 @@
     <string name="stadeum_voice_enabled_summary">Allow on-device voice commands to read and change OS settings</string>
     <string name="stadeum_voice_home_pill_title">Show home-screen voice pill</string>
     <string name="stadeum_voice_home_pill_summary">Display the quick-launch voice pill in the home screen dock (synced with Home settings)</string>
+    <string name="stadeum_voice_spoken_replies_title">Spoken confirmations (TTS)</string>
+    <string name="stadeum_voice_spoken_replies_summary">Speak short offline confirmations after voice actions (requires offline voice pack)</string>
 
     <!-- Confirmation policy -->
     <string name="stadeum_voice_safety_category">Safety &amp; confirmation policy</string>
@@ -50,6 +52,28 @@
     <string name="stadeum_voice_download_failed">Model download failed: %1$s</string>
     <string name="stadeum_voice_download_complete">Voice model installed and verified</string>
     <string name="stadeum_voice_model_removed">Voice model removed</string>
+
+    <!-- On-device AI planner (SLM) pack -->
+    <string name="stadeum_voice_slm_category">On-device AI planner (optional)</string>
+    <string name="stadeum_voice_slm_status_title">Qwen3 0.6B tool-calling model (Q4_K_M)</string>
+    <string name="stadeum_voice_slm_status_installed">Installed (%1$s MB) · Enables natural-language &amp; multi-step commands</string>
+    <string name="stadeum_voice_slm_status_not_installed">Not installed · Optional (~378 MB, requires 4 GB+ RAM &amp; 1 GB free storage)</string>
+    <string name="stadeum_voice_slm_download_title">Download AI planner model</string>
+    <string name="stadeum_voice_slm_redownload_title">Re-download AI planner model</string>
+    <string name="stadeum_voice_slm_download_summary">Downloads Qwen3-0.6B Q4_K_M GGUF (~378 MB) with SHA-256 &amp; RAM/storage fit check; auto-unloads when idle</string>
+    <string name="stadeum_voice_slm_remove_title">Remove AI planner model</string>
+    <string name="stadeum_voice_slm_remove_summary">Delete downloaded GGUF weights to free storage</string>
+
+    <!-- Offline spoken replies (TTS) pack -->
+    <string name="stadeum_voice_tts_category">Offline spoken voice (optional)</string>
+    <string name="stadeum_voice_tts_status_title">Piper English voice (Lessac int8)</string>
+    <string name="stadeum_voice_tts_status_installed">Installed (%1$s MB) · Ready for offline spoken replies</string>
+    <string name="stadeum_voice_tts_status_not_installed">Not installed · Optional (~20 MB)</string>
+    <string name="stadeum_voice_tts_download_title">Download offline voice pack</string>
+    <string name="stadeum_voice_tts_redownload_title">Re-download offline voice pack</string>
+    <string name="stadeum_voice_tts_download_summary">Downloads sherpa-onnx Piper VITS English int8 (~20 MB) with SHA-256 verification</string>
+    <string name="stadeum_voice_tts_remove_title">Remove offline voice pack</string>
+    <string name="stadeum_voice_tts_remove_summary">Delete downloaded TTS voice files</string>
 
     <!-- Local action audit log -->
     <string name="stadeum_voice_audit_category">Local action audit log</string>

@@ -1,5 +1,6 @@
 package com.android.settings.system.stadeumvoice
 
+import android.app.ActivityManager
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -7,13 +8,14 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.os.Environment
+import android.os.StatFs
 import android.util.Log
 import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * Downloads, SHA-256 verifies, extracts, and installs the pinned Stadeum Voice ASR + VAD
- * model pack read-only into [StadeumVoiceModelManifest.packDirectory].
+ * Downloads, SHA-256 verifies, extracts, and installs pinned Stadeum Voice model packs
+ * (ASR, optional SLM, optional TTS) read-only into [StadeumVoiceModelManifest.SHARED_MODEL_ROOT].
  *
  * Runs inside Settings (which already holds network access & DownloadManager), keeping
  * StadeumVoice itself at zero INTERNET permission (d1 = a).
@@ -31,6 +33,7 @@ class StadeumVoiceModelManager(private val context: Context) {
     private val downloadManager = appContext.getSystemService(DownloadManager::class.java)
     private val worker = Executors.newSingleThreadExecutor()
 
+    private var activePack: VoiceModelPack = StadeumVoiceModelManifest.ASR_PACK
     private var activeListener: Listener? = null
     private var receiverRegistered = false
     private val pendingDownloads = LinkedHashMap<Long, Pair<VoiceModelArtifact, File>>()
@@ -45,8 +48,32 @@ class StadeumVoiceModelManager(private val context: Context) {
         }
     }
 
-    fun startDownload(listener: Listener) {
+    fun checkDeviceFit(pack: VoiceModelPack): DeviceFitCheck {
+        val am = appContext.getSystemService(ActivityManager::class.java)
+        val memInfo = ActivityManager.MemoryInfo()
+        am?.getMemoryInfo(memInfo)
+        val totalRam = memInfo.totalMem
+
+        val statDir = File(StadeumVoiceModelManifest.SHARED_MODEL_ROOT).takeIf { it.exists() }
+            ?: Environment.getDataDirectory()
+        val statFs = StatFs(statDir.path)
+        val availableBytes = statFs.availableBytes
+        return StadeumVoiceModelManifest.checkDeviceFit(totalRam, availableBytes, pack)
+    }
+
+    fun startDownload(
+        pack: VoiceModelPack = StadeumVoiceModelManifest.ASR_PACK,
+        listener: Listener,
+    ) {
+        activePack = pack
         activeListener = listener
+
+        val fit = checkDeviceFit(pack)
+        if (!fit.fits) {
+            listener.onFailed(fit.reason ?: "Insufficient RAM or storage")
+            return
+        }
+
         val dm = downloadManager
         if (dm == null) {
             listener.onFailed("DownloadManager unavailable")
@@ -65,11 +92,11 @@ class StadeumVoiceModelManager(private val context: Context) {
             completedFiles.clear()
         }
 
-        val firstArtifact = StadeumVoiceModelManifest.ARTIFACTS.first()
+        val firstArtifact = pack.artifacts.first()
         listener.onDownloading(firstArtifact.displayName)
 
-        for (artifact in StadeumVoiceModelManifest.ARTIFACTS) {
-            val destFile = File(downloadDir, "stadeum-voice-${artifact.fileName}")
+        for (artifact in pack.artifacts) {
+            val destFile = File(downloadDir, "stadeum-voice-${pack.packId}-${artifact.fileName}")
             if (destFile.exists()) destFile.delete()
 
             val request = DownloadManager.Request(Uri.parse(artifact.url))
@@ -86,8 +113,8 @@ class StadeumVoiceModelManager(private val context: Context) {
         }
     }
 
-    fun deleteInstalledPack(): Boolean {
-        val dir = StadeumVoiceModelManifest.packDirectory()
+    fun deleteInstalledPack(pack: VoiceModelPack = StadeumVoiceModelManifest.ASR_PACK): Boolean {
+        val dir = StadeumVoiceModelManifest.packDirectory(pack)
         if (!dir.exists()) return true
         // Clear read-only flags before deleting.
         dir.walkBottomUp().forEach { it.setWritable(true, false) }
@@ -129,14 +156,18 @@ class StadeumVoiceModelManager(private val context: Context) {
         if (allDone) {
             activeListener?.onVerifying()
             val filesSnapshot = synchronized(pendingDownloads) { HashMap(completedFiles) }
-            worker.execute { verifyAndInstallPack(filesSnapshot) }
+            val packSnapshot = activePack
+            worker.execute { verifyAndInstallPack(packSnapshot, filesSnapshot) }
         }
     }
 
-    private fun verifyAndInstallPack(downloaded: Map<String, File>) {
+    private fun verifyAndInstallPack(
+        pack: VoiceModelPack,
+        downloaded: Map<String, File>,
+    ) {
         val rootDir = File(StadeumVoiceModelManifest.SHARED_MODEL_ROOT)
-        val stagingDir = File(rootDir, "${StadeumVoiceModelManifest.PACK_ID}.staging")
-        val targetDir = StadeumVoiceModelManifest.packDirectory()
+        val stagingDir = File(rootDir, "${pack.packId}.staging")
+        val targetDir = StadeumVoiceModelManifest.packDirectory(pack)
 
         try {
             if (!rootDir.exists() && !rootDir.mkdirs()) {
@@ -153,7 +184,7 @@ class StadeumVoiceModelManager(private val context: Context) {
                 throw IllegalStateException("Unable to create staging dir $stagingDir")
             }
 
-            for (artifact in StadeumVoiceModelManifest.ARTIFACTS) {
+            for (artifact in pack.artifacts) {
                 val file = downloaded[artifact.id]
                     ?: throw IllegalStateException("Missing downloaded artifact ${artifact.id}")
                 if (file.length() != artifact.sizeBytes) {
@@ -166,25 +197,31 @@ class StadeumVoiceModelManager(private val context: Context) {
                 }
 
                 if (artifact.isArchive) {
-                    extractTarBz2ToFlatStaging(file, stagingDir, artifact.expectedFiles)
+                    extractTarBz2ToFlatStaging(
+                        archive = file,
+                        stagingDir = stagingDir,
+                        expectedFiles = artifact.expectedFiles,
+                        expectedDirs = artifact.expectedDirs,
+                    )
                 } else {
                     val out = File(stagingDir, artifact.fileName)
                     file.copyTo(out, overwrite = true)
                 }
             }
 
-            if (!StadeumVoiceModelManifest.isInstalled(stagingDir)) {
-                throw IllegalStateException("Installed pack missing required model files")
+            if (!StadeumVoiceModelManifest.isInstalled(stagingDir, pack)) {
+                throw IllegalStateException("Installed pack ${pack.packId} missing required model files")
             }
 
             // Mark all installed model files world-readable and read-only so StadeumVoice (:session)
             // can open read-only FDs while never mutating model weights.
-            stagingDir.setReadable(true, false)
-            stagingDir.setExecutable(true, false)
-            for (name in StadeumVoiceModelManifest.REQUIRED_FILES) {
-                val f = File(stagingDir, name)
-                f.setReadable(true, false)
-                f.setWritable(false, false)
+            stagingDir.walkTopDown().forEach { entry ->
+                entry.setReadable(true, false)
+                if (entry.isDirectory) {
+                    entry.setExecutable(true, false)
+                } else {
+                    entry.setWritable(false, false)
+                }
             }
 
             if (targetDir.exists()) {
@@ -197,10 +234,10 @@ class StadeumVoiceModelManager(private val context: Context) {
 
             cleanupTempFiles(downloaded.values)
             unregisterReceiverIfNeeded()
-            Log.i(TAG, "Verified and installed Stadeum Voice model pack at $targetDir")
+            Log.i(TAG, "Verified and installed Stadeum Voice pack ${pack.packId} at $targetDir")
             activeListener?.onInstalled()
         } catch (t: Throwable) {
-            Log.e(TAG, "Failed to verify/install voice model pack", t)
+            Log.e(TAG, "Failed to verify/install voice model pack ${pack.packId}", t)
             stagingDir.walkBottomUp().forEach { it.setWritable(true, false) }
             stagingDir.deleteRecursively()
             cleanupTempFiles(downloaded.values)
@@ -213,6 +250,7 @@ class StadeumVoiceModelManager(private val context: Context) {
         archive: File,
         stagingDir: File,
         expectedFiles: List<String>,
+        expectedDirs: List<String>,
     ) {
         val extractDir = File(stagingDir, ".extract")
         if (!extractDir.mkdirs()) {
@@ -229,13 +267,17 @@ class StadeumVoiceModelManager(private val context: Context) {
             }
 
             val extractCanonical = extractDir.canonicalPath
-            val wanted = expectedFiles.toSet()
+            val wantedFiles = expectedFiles.toSet()
+            val wantedDirs = expectedDirs.toSet()
             extractDir.walkTopDown().forEach { candidate ->
-                if (candidate.isFile && candidate.name in wanted) {
-                    if (!candidate.canonicalPath.startsWith(extractCanonical)) {
-                        throw SecurityException("Path traversal detected in archive: ${candidate.path}")
-                    }
+                if (!candidate.canonicalPath.startsWith(extractCanonical)) {
+                    throw SecurityException("Path traversal detected in archive: ${candidate.path}")
+                }
+                if (candidate.isFile && candidate.name in wantedFiles) {
                     candidate.copyTo(File(stagingDir, candidate.name), overwrite = true)
+                } else if (candidate.isDirectory && candidate.name in wantedDirs) {
+                    val destDir = File(stagingDir, candidate.name)
+                    candidate.copyRecursively(destDir, overwrite = true)
                 }
             }
         } finally {

@@ -17,8 +17,9 @@ import java.util.concurrent.Executors
 /**
  * Settings -> System -> Stadeum Voice.
  * Controls master enable/disable, home-screen voice pill visibility (synced with Launcher3),
- * confirmation policy strictness, on-demand SHA-256-verified offline ASR/VAD model download,
- * and the local hash-chained action audit-log viewer.
+ * spoken confirmations (TTS), confirmation policy strictness, on-demand SHA-256-verified
+ * offline ASR/VAD, SLM, and TTS model packs (with RAM/storage fit checks), and the local
+ * hash-chained action audit-log viewer.
  */
 class StadeumVoiceSettingsFragment : DashboardFragment() {
 
@@ -27,10 +28,21 @@ class StadeumVoiceSettingsFragment : DashboardFragment() {
     private lateinit var modelManager: StadeumVoiceModelManager
     private var enabledPref: SwitchPreferenceCompat? = null
     private var homePillPref: SwitchPreferenceCompat? = null
+    private var spokenRepliesPref: SwitchPreferenceCompat? = null
     private var policyPref: ListPreference? = null
-    private var statusPref: Preference? = null
-    private var downloadPref: Preference? = null
-    private var removePref: Preference? = null
+
+    private var asrStatusPref: Preference? = null
+    private var asrDownloadPref: Preference? = null
+    private var asrRemovePref: Preference? = null
+
+    private var slmStatusPref: Preference? = null
+    private var slmDownloadPref: Preference? = null
+    private var slmRemovePref: Preference? = null
+
+    private var ttsStatusPref: Preference? = null
+    private var ttsDownloadPref: Preference? = null
+    private var ttsRemovePref: Preference? = null
+
     private var auditIntegrityPref: Preference? = null
     private var auditOpenPref: Preference? = null
     private var busy = false
@@ -46,10 +58,21 @@ class StadeumVoiceSettingsFragment : DashboardFragment() {
         modelManager = StadeumVoiceModelManager(requireContext())
         enabledPref = findPreference(KEY_ENABLED)
         homePillPref = findPreference(KEY_HOME_PILL)
+        spokenRepliesPref = findPreference(KEY_SPOKEN_REPLIES)
         policyPref = findPreference(KEY_CONFIRMATION_POLICY)
-        statusPref = findPreference(KEY_STATUS)
-        downloadPref = findPreference(KEY_DOWNLOAD)
-        removePref = findPreference(KEY_REMOVE)
+
+        asrStatusPref = findPreference(KEY_STATUS)
+        asrDownloadPref = findPreference(KEY_DOWNLOAD)
+        asrRemovePref = findPreference(KEY_REMOVE)
+
+        slmStatusPref = findPreference(KEY_SLM_STATUS)
+        slmDownloadPref = findPreference(KEY_SLM_DOWNLOAD)
+        slmRemovePref = findPreference(KEY_SLM_REMOVE)
+
+        ttsStatusPref = findPreference(KEY_TTS_STATUS)
+        ttsDownloadPref = findPreference(KEY_TTS_DOWNLOAD)
+        ttsRemovePref = findPreference(KEY_TTS_REMOVE)
+
         auditIntegrityPref = findPreference(KEY_AUDIT_INTEGRITY)
         auditOpenPref = findPreference(KEY_AUDIT_OPEN)
 
@@ -68,7 +91,17 @@ class StadeumVoiceSettingsFragment : DashboardFragment() {
             requireContext().sendBroadcast(
                 Intent(ACTION_SYNC_HOME_PILL).apply {
                     putExtra(EXTRA_SHOW_QSB_ON_HOMESCREEN, visible)
-                }
+                },
+            )
+            true
+        }
+
+        spokenRepliesPref?.setOnPreferenceChangeListener { _, newValue ->
+            val spoken = newValue as Boolean
+            Settings.Secure.putInt(
+                requireContext().contentResolver,
+                SECURE_KEY_SPOKEN_REPLIES,
+                if (spoken) 1 else 0,
             )
             true
         }
@@ -80,20 +113,25 @@ class StadeumVoiceSettingsFragment : DashboardFragment() {
             true
         }
 
-        downloadPref?.setOnPreferenceClickListener {
-            if (!busy) {
-                startModelDownload()
-            }
-            true
-        }
-        removePref?.setOnPreferenceClickListener {
-            if (!busy) {
-                modelManager.deleteInstalledPack()
-                Toast.makeText(requireContext(), R.string.stadeum_voice_model_removed, Toast.LENGTH_SHORT).show()
-                refreshState()
-            }
-            true
-        }
+        bindPackControls(
+            pack = StadeumVoiceModelManifest.ASR_PACK,
+            statusPref = asrStatusPref,
+            downloadPref = asrDownloadPref,
+            removePref = asrRemovePref,
+        )
+        bindPackControls(
+            pack = StadeumVoiceModelManifest.SLM_PACK,
+            statusPref = slmStatusPref,
+            downloadPref = slmDownloadPref,
+            removePref = slmRemovePref,
+        )
+        bindPackControls(
+            pack = StadeumVoiceModelManifest.TTS_PACK,
+            statusPref = ttsStatusPref,
+            downloadPref = ttsDownloadPref,
+            removePref = ttsRemovePref,
+        )
+
         auditOpenPref?.setOnPreferenceClickListener {
             SubSettingLauncher(requireContext())
                 .setDestination(StadeumVoiceAuditLogFragment::class.java.name)
@@ -115,12 +153,33 @@ class StadeumVoiceSettingsFragment : DashboardFragment() {
         super.onDestroy()
     }
 
-    private fun startModelDownload() {
-        busy = true
-        downloadPref?.isEnabled = false
-        removePref?.isEnabled = false
+    private fun bindPackControls(
+        pack: VoiceModelPack,
+        statusPref: Preference?,
+        downloadPref: Preference?,
+        removePref: Preference?,
+    ) {
+        downloadPref?.setOnPreferenceClickListener {
+            if (!busy) {
+                startModelDownload(pack, statusPref)
+            }
+            true
+        }
+        removePref?.setOnPreferenceClickListener {
+            if (!busy) {
+                modelManager.deleteInstalledPack(pack)
+                Toast.makeText(requireContext(), R.string.stadeum_voice_model_removed, Toast.LENGTH_SHORT).show()
+                refreshState()
+            }
+            true
+        }
+    }
 
-        modelManager.startDownload(object : StadeumVoiceModelManager.Listener {
+    private fun startModelDownload(pack: VoiceModelPack, statusPref: Preference?) {
+        busy = true
+        setAllPackControlsEnabled(false)
+
+        modelManager.startDownload(pack, object : StadeumVoiceModelManager.Listener {
             override fun onDownloading(artifactName: String) {
                 activity?.runOnUiThread {
                     statusPref?.summary = getString(R.string.stadeum_voice_model_status_downloading, artifactName)
@@ -159,41 +218,96 @@ class StadeumVoiceSettingsFragment : DashboardFragment() {
         })
     }
 
+    private fun setAllPackControlsEnabled(enabled: Boolean) {
+        asrDownloadPref?.isEnabled = enabled
+        asrRemovePref?.isEnabled = enabled
+        slmDownloadPref?.isEnabled = enabled
+        slmRemovePref?.isEnabled = enabled
+        ttsDownloadPref?.isEnabled = enabled
+        ttsRemovePref?.isEnabled = enabled
+    }
+
     private fun refreshState() {
         val cr = requireContext().contentResolver
         val enabled = Settings.Secure.getInt(cr, SECURE_KEY_ENABLED, 1) != 0
         val homePillVisible = Settings.Secure.getInt(cr, SECURE_KEY_HOME_PILL_VISIBLE, 1) != 0
+        val spokenReplies = Settings.Secure.getInt(cr, SECURE_KEY_SPOKEN_REPLIES, 0) != 0
         val policy = Settings.Secure.getString(cr, SECURE_KEY_CONFIRMATION_POLICY) ?: POLICY_STANDARD
 
         enabledPref?.isChecked = enabled
         homePillPref?.isChecked = homePillVisible
+        spokenRepliesPref?.isChecked = spokenReplies
         policyPref?.value = policy
         updatePolicySummary(policy)
         updateDependentState(enabled)
 
-        val installed = StadeumVoiceModelManifest.isInstalled()
         if (!busy) {
-            if (installed) {
-                val mb = String.format(
-                    Locale.US,
-                    "%.1f",
-                    StadeumVoiceModelManifest.installedSizeBytes() / (1024.0 * 1024.0),
-                )
-                statusPref?.summary = getString(R.string.stadeum_voice_model_status_installed, mb)
-                downloadPref?.setTitle(R.string.stadeum_voice_model_redownload_title)
-            } else {
-                statusPref?.summary = getString(R.string.stadeum_voice_model_status_not_installed)
-                downloadPref?.setTitle(R.string.stadeum_voice_model_download_title)
-            }
-            downloadPref?.isEnabled = true
-            removePref?.isEnabled = installed
+            refreshPackUi(
+                pack = StadeumVoiceModelManifest.ASR_PACK,
+                statusPref = asrStatusPref,
+                downloadPref = asrDownloadPref,
+                removePref = asrRemovePref,
+                installedSummaryRes = R.string.stadeum_voice_model_status_installed,
+                notInstalledSummaryRes = R.string.stadeum_voice_model_status_not_installed,
+                downloadTitleRes = R.string.stadeum_voice_model_download_title,
+                redownloadTitleRes = R.string.stadeum_voice_model_redownload_title,
+            )
+            refreshPackUi(
+                pack = StadeumVoiceModelManifest.SLM_PACK,
+                statusPref = slmStatusPref,
+                downloadPref = slmDownloadPref,
+                removePref = slmRemovePref,
+                installedSummaryRes = R.string.stadeum_voice_slm_status_installed,
+                notInstalledSummaryRes = R.string.stadeum_voice_slm_status_not_installed,
+                downloadTitleRes = R.string.stadeum_voice_slm_download_title,
+                redownloadTitleRes = R.string.stadeum_voice_slm_redownload_title,
+            )
+            refreshPackUi(
+                pack = StadeumVoiceModelManifest.TTS_PACK,
+                statusPref = ttsStatusPref,
+                downloadPref = ttsDownloadPref,
+                removePref = ttsRemovePref,
+                installedSummaryRes = R.string.stadeum_voice_tts_status_installed,
+                notInstalledSummaryRes = R.string.stadeum_voice_tts_status_not_installed,
+                downloadTitleRes = R.string.stadeum_voice_tts_download_title,
+                redownloadTitleRes = R.string.stadeum_voice_tts_redownload_title,
+            )
         }
 
         refreshAuditIntegrity()
     }
 
+    private fun refreshPackUi(
+        pack: VoiceModelPack,
+        statusPref: Preference?,
+        downloadPref: Preference?,
+        removePref: Preference?,
+        installedSummaryRes: Int,
+        notInstalledSummaryRes: Int,
+        downloadTitleRes: Int,
+        redownloadTitleRes: Int,
+    ) {
+        val packDir = StadeumVoiceModelManifest.packDirectory(pack)
+        val installed = StadeumVoiceModelManifest.isInstalled(packDir, pack)
+        if (installed) {
+            val mb = String.format(
+                Locale.US,
+                "%.1f",
+                StadeumVoiceModelManifest.installedSizeBytes(packDir, pack) / (1024.0 * 1024.0),
+            )
+            statusPref?.summary = getString(installedSummaryRes, mb)
+            downloadPref?.setTitle(redownloadTitleRes)
+        } else {
+            statusPref?.summary = getString(notInstalledSummaryRes)
+            downloadPref?.setTitle(downloadTitleRes)
+        }
+        downloadPref?.isEnabled = true
+        removePref?.isEnabled = installed
+    }
+
     private fun updateDependentState(enabled: Boolean) {
         homePillPref?.isEnabled = enabled
+        spokenRepliesPref?.isEnabled = enabled
         policyPref?.isEnabled = enabled
     }
 
@@ -243,15 +357,23 @@ class StadeumVoiceSettingsFragment : DashboardFragment() {
         private const val TAG = "StadeumVoiceSettings"
         private const val KEY_ENABLED = "stadeum_voice_enabled"
         private const val KEY_HOME_PILL = "stadeum_voice_home_pill"
+        private const val KEY_SPOKEN_REPLIES = "stadeum_voice_spoken_replies"
         private const val KEY_CONFIRMATION_POLICY = "stadeum_voice_confirmation_policy"
         private const val KEY_STATUS = "stadeum_voice_model_status"
         private const val KEY_DOWNLOAD = "stadeum_voice_model_download"
         private const val KEY_REMOVE = "stadeum_voice_model_remove"
+        private const val KEY_SLM_STATUS = "stadeum_voice_slm_status"
+        private const val KEY_SLM_DOWNLOAD = "stadeum_voice_slm_download"
+        private const val KEY_SLM_REMOVE = "stadeum_voice_slm_remove"
+        private const val KEY_TTS_STATUS = "stadeum_voice_tts_status"
+        private const val KEY_TTS_DOWNLOAD = "stadeum_voice_tts_download"
+        private const val KEY_TTS_REMOVE = "stadeum_voice_tts_remove"
         private const val KEY_AUDIT_INTEGRITY = "stadeum_voice_audit_integrity"
         private const val KEY_AUDIT_OPEN = "stadeum_voice_audit_open"
 
         const val SECURE_KEY_ENABLED = "stadeum_voice_enabled"
         const val SECURE_KEY_HOME_PILL_VISIBLE = "stadeum_voice_home_pill_visible"
+        const val SECURE_KEY_SPOKEN_REPLIES = "stadeum_voice_spoken_replies"
         const val SECURE_KEY_CONFIRMATION_POLICY = "stadeum_voice_confirmation_policy"
 
         private const val POLICY_STANDARD = "STANDARD"

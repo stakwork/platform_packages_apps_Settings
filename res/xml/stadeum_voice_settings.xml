@@ -19,6 +19,12 @@
             android:title="@string/stadeum_voice_home_pill_title"
             android:summary="@string/stadeum_voice_home_pill_summary"
             android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="stadeum_voice_spoken_replies"
+            android:title="@string/stadeum_voice_spoken_replies_title"
+            android:summary="@string/stadeum_voice_spoken_replies_summary"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -64,6 +70,48 @@
             android:title="@string/stadeum_voice_model_dev_title"
             android:summary="@string/stadeum_voice_model_dev_summary"
             android:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_slm_category"
+        android:title="@string/stadeum_voice_slm_category">
+
+        <Preference
+            android:key="stadeum_voice_slm_status"
+            android:title="@string/stadeum_voice_slm_status_title"
+            android:summary="@string/stadeum_voice_slm_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_slm_download"
+            android:title="@string/stadeum_voice_slm_download_title"
+            android:summary="@string/stadeum_voice_slm_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_slm_remove"
+            android:title="@string/stadeum_voice_slm_remove_title"
+            android:summary="@string/stadeum_voice_slm_remove_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_tts_category"
+        android:title="@string/stadeum_voice_tts_category">
+
+        <Preference
+            android:key="stadeum_voice_tts_status"
+            android:title="@string/stadeum_voice_tts_status_title"
+            android:summary="@string/stadeum_voice_tts_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_tts_download"
+            android:title="@string/stadeum_voice_tts_download_title"
+            android:summary="@string/stadeum_voice_tts_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_tts_remove"
+            android:title="@string/stadeum_voice_tts_remove_title"
+            android:summary="@string/stadeum_voice_tts_remove_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory

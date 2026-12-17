@@ -9,7 +9,7 @@ import java.security.MessageDigest
  * Matches vendor/peel/voice/src/com/stadeum/voice/model/VoiceModelManifest.kt.
  *
  * Per d3 = c, zero model weights are baked into the OS image; Settings downloads,
- * SHA-256 verifies, and installs the pack read-only into [SHARED_MODEL_ROOT].
+ * SHA-256 verifies, and installs each pack read-only into [SHARED_MODEL_ROOT].
  */
 data class VoiceModelArtifact(
     val id: String,
@@ -20,10 +20,27 @@ data class VoiceModelArtifact(
     val sha256: String,
     val isArchive: Boolean,
     val expectedFiles: List<String>,
+    val expectedDirs: List<String> = emptyList(),
+)
+
+data class VoiceModelPack(
+    val packId: String,
+    val displayName: String,
+    val requiredFiles: List<String>,
+    val artifacts: List<VoiceModelArtifact>,
+    val minRamMb: Long,
+    val minFreeStorageMb: Long,
+)
+
+data class DeviceFitCheck(
+    val fits: Boolean,
+    val reason: String? = null,
 )
 
 object StadeumVoiceModelManifest {
     const val PACK_ID = "stadeum-asr-en-v1"
+    const val SLM_PACK_ID = "stadeum-slm-qwen3-0.6b-v1"
+    const val TTS_PACK_ID = "stadeum-tts-en-piper-v1"
     const val SHARED_MODEL_ROOT = "/data/system_ce/0/stadeum-voice/models"
 
     const val FILE_VAD = "silero_vad.onnx"
@@ -31,6 +48,12 @@ object StadeumVoiceModelManifest {
     const val FILE_DECODER = "decoder.onnx"
     const val FILE_JOINER = "joiner.onnx"
     const val FILE_TOKENS = "tokens.txt"
+
+    const val FILE_SLM_GGUF = "Qwen3-0.6B-Q4_K_M.gguf"
+
+    const val FILE_TTS_MODEL = "en_US-lessac-medium.onnx"
+    const val FILE_TTS_TOKENS = "tokens.txt"
+    const val DIR_TTS_ESPEAK_DATA = "espeak-ng-data"
 
     val REQUIRED_FILES: List<String> = listOf(
         FILE_VAD,
@@ -63,24 +86,102 @@ object StadeumVoiceModelManifest {
         ),
     )
 
+    val ASR_PACK = VoiceModelPack(
+        packId = PACK_ID,
+        displayName = "English streaming ASR + Silero VAD",
+        requiredFiles = REQUIRED_FILES,
+        artifacts = ARTIFACTS,
+        minRamMb = 2048L,
+        minFreeStorageMb = 192L,
+    )
+
+    val SLM_PACK = VoiceModelPack(
+        packId = SLM_PACK_ID,
+        displayName = "Qwen3 0.6B On-Device Planner (Q4_K_M)",
+        requiredFiles = listOf(FILE_SLM_GGUF),
+        artifacts = listOf(
+            VoiceModelArtifact(
+                id = "qwen3-0.6b-q4km",
+                displayName = "Qwen3 0.6B Planner (Q4_K_M)",
+                fileName = FILE_SLM_GGUF,
+                url = "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf",
+                sizeBytes = 396_705_472L,
+                sha256 = "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+                isArchive = false,
+                expectedFiles = listOf(FILE_SLM_GGUF),
+            ),
+        ),
+        minRamMb = 4096L,
+        minFreeStorageMb = 1024L,
+    )
+
+    val TTS_PACK = VoiceModelPack(
+        packId = TTS_PACK_ID,
+        displayName = "Piper English Offline Voice (int8)",
+        requiredFiles = listOf(FILE_TTS_MODEL, FILE_TTS_TOKENS),
+        artifacts = listOf(
+            VoiceModelArtifact(
+                id = "piper-en-us-lessac-int8",
+                displayName = "Piper English Voice",
+                fileName = "vits-piper-en_US-lessac-medium-int8.tar.bz2",
+                url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium-int8.tar.bz2",
+                sizeBytes = 20_969_179L,
+                sha256 = "f1c6d0295cf16087b05f80fdca5b44daca5cd78e2c425d419a42ba34929805f9",
+                isArchive = true,
+                expectedFiles = listOf(FILE_TTS_MODEL, FILE_TTS_TOKENS),
+                expectedDirs = listOf(DIR_TTS_ESPEAK_DATA),
+            ),
+        ),
+        minRamMb = 2048L,
+        minFreeStorageMb = 128L,
+    )
+
     private val SHA256_REGEX = Regex("^[0-9a-f]{64}$")
 
-    fun packDirectory(): File = File(SHARED_MODEL_ROOT, PACK_ID)
+    fun packDirectory(pack: VoiceModelPack = ASR_PACK): File = File(SHARED_MODEL_ROOT, pack.packId)
 
-    fun isInstalled(packDir: File = packDirectory()): Boolean {
+    fun isInstalled(
+        packDir: File = packDirectory(ASR_PACK),
+        pack: VoiceModelPack = ASR_PACK,
+    ): Boolean {
         if (!packDir.isDirectory) return false
-        return REQUIRED_FILES.all { name ->
+        return pack.requiredFiles.all { name ->
             val f = File(packDir, name)
             f.isFile && f.length() > 0L
         }
     }
 
-    fun installedSizeBytes(packDir: File = packDirectory()): Long {
+    fun installedSizeBytes(
+        packDir: File = packDirectory(ASR_PACK),
+        pack: VoiceModelPack = ASR_PACK,
+    ): Long {
         if (!packDir.isDirectory) return 0L
-        return REQUIRED_FILES.sumOf { name ->
+        return pack.requiredFiles.sumOf { name ->
             val f = File(packDir, name)
             if (f.isFile) f.length() else 0L
         }
+    }
+
+    fun checkDeviceFit(
+        totalRamBytes: Long,
+        availableStorageBytes: Long,
+        pack: VoiceModelPack,
+    ): DeviceFitCheck {
+        val totalRamMb = totalRamBytes / (1024L * 1024L)
+        val freeStorageMb = availableStorageBytes / (1024L * 1024L)
+        if (totalRamMb < pack.minRamMb) {
+            return DeviceFitCheck(
+                fits = false,
+                reason = "Needs at least ${pack.minRamMb} MB RAM (device has $totalRamMb MB)",
+            )
+        }
+        if (freeStorageMb < pack.minFreeStorageMb) {
+            return DeviceFitCheck(
+                fits = false,
+                reason = "Needs at least ${pack.minFreeStorageMb} MB free storage ($freeStorageMb MB available)",
+            )
+        }
+        return DeviceFitCheck(fits = true)
     }
 
     fun verifySha256(file: File, expectedSha256: String): Boolean {
