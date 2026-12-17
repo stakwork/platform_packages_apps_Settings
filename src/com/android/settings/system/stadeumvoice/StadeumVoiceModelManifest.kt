@@ -41,6 +41,8 @@ object StadeumVoiceModelManifest {
     const val PACK_ID = "stadeum-asr-en-v1"
     const val SLM_PACK_ID = "stadeum-slm-qwen3-0.6b-v1"
     const val TTS_PACK_ID = "stadeum-tts-en-piper-v1"
+    const val KWS_PACK_ID = "stadeum-kws-en-v1"
+    const val SPEAKER_ID_PACK_ID = "stadeum-speaker-id-en-v1"
     const val SHARED_MODEL_ROOT = "/data/system_ce/0/stadeum-voice/models"
 
     const val FILE_VAD = "silero_vad.onnx"
@@ -54,6 +56,13 @@ object StadeumVoiceModelManifest {
     const val FILE_TTS_MODEL = "en_US-lessac-medium.onnx"
     const val FILE_TTS_TOKENS = "tokens.txt"
     const val DIR_TTS_ESPEAK_DATA = "espeak-ng-data"
+
+    const val FILE_KWS_ENCODER = "encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
+    const val FILE_KWS_DECODER = "decoder-epoch-12-avg-2-chunk-16-left-64.onnx"
+    const val FILE_KWS_JOINER = "joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx"
+    const val FILE_KWS_TOKENS = "tokens.txt"
+
+    const val FILE_SPEAKER_MODEL = "3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx"
 
     val REQUIRED_FILES: List<String> = listOf(
         FILE_VAD,
@@ -134,6 +143,56 @@ object StadeumVoiceModelManifest {
         ),
         minRamMb = 2048L,
         minFreeStorageMb = 128L,
+    )
+
+    val KWS_PACK = VoiceModelPack(
+        packId = KWS_PACK_ID,
+        displayName = "Hands-free wake word (Zipformer KWS 3.3M)",
+        requiredFiles = listOf(
+            FILE_KWS_ENCODER,
+            FILE_KWS_DECODER,
+            FILE_KWS_JOINER,
+            FILE_KWS_TOKENS,
+        ),
+        artifacts = listOf(
+            VoiceModelArtifact(
+                id = "kws-zipformer-gigaspeech-en",
+                displayName = "English Keyword Spotting (Zipformer 3.3M)",
+                fileName = "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2",
+                url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2",
+                sizeBytes = 17_626_723L,
+                sha256 = "f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a",
+                isArchive = true,
+                expectedFiles = listOf(
+                    FILE_KWS_ENCODER,
+                    FILE_KWS_DECODER,
+                    FILE_KWS_JOINER,
+                    FILE_KWS_TOKENS,
+                ),
+            ),
+        ),
+        minRamMb = 2048L,
+        minFreeStorageMb = 64L,
+    )
+
+    val SPEAKER_ID_PACK = VoiceModelPack(
+        packId = SPEAKER_ID_PACK_ID,
+        displayName = "Personal voice recognition (3D-Speaker ERes2Net)",
+        requiredFiles = listOf(FILE_SPEAKER_MODEL),
+        artifacts = listOf(
+            VoiceModelArtifact(
+                id = "3dspeaker-eres2net-en-voxceleb",
+                displayName = "Speaker Verification (3D-Speaker ERes2Net EN)",
+                fileName = FILE_SPEAKER_MODEL,
+                url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx",
+                sizeBytes = 26_485_264L,
+                sha256 = "c4947caf150b8502fdd75bbe4089b971ab1ec42e90ee3ba547faca2cde44d9ee",
+                isArchive = false,
+                expectedFiles = listOf(FILE_SPEAKER_MODEL),
+            ),
+        ),
+        minRamMb = 2048L,
+        minFreeStorageMb = 96L,
     )
 
     private val SHA256_REGEX = Regex("^[0-9a-f]{64}$")
