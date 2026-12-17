@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="stadeum_voice_settings_screen"
+    android:title="@string/stadeum_voice_settings_title">
+
+    <PreferenceCategory
+        android:key="stadeum_voice_general_category"
+        android:title="@string/stadeum_voice_general_category">
+
+        <SwitchPreferenceCompat
+            android:key="stadeum_voice_enabled"
+            android:title="@string/stadeum_voice_enabled_title"
+            android:summary="@string/stadeum_voice_enabled_summary"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="stadeum_voice_home_pill"
+            android:title="@string/stadeum_voice_home_pill_title"
+            android:summary="@string/stadeum_voice_home_pill_summary"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="stadeum_voice_spoken_replies"
+            android:title="@string/stadeum_voice_spoken_replies_title"
+            android:summary="@string/stadeum_voice_spoken_replies_summary"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_safety_category"
+        android:title="@string/stadeum_voice_safety_category">
+
+        <ListPreference
+            android:key="stadeum_voice_confirmation_policy"
+            android:title="@string/stadeum_voice_confirmation_policy_title"
+            android:entries="@array/stadeum_voice_confirmation_policy_entries"
+            android:entryValues="@array/stadeum_voice_confirmation_policy_values"
+            android:defaultValue="STANDARD" />
+
+        <Preference
+            android:key="stadeum_voice_policy_tiers"
+            android:title="@string/stadeum_voice_policy_tiers_title"
+            android:summary="@string/stadeum_voice_policy_tiers_summary"
+            android:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_models_category"
+        android:title="@string/stadeum_voice_models_category">
+
+        <Preference
+            android:key="stadeum_voice_model_status"
+            android:title="@string/stadeum_voice_model_status_title"
+            android:summary="@string/stadeum_voice_model_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_model_download"
+            android:title="@string/stadeum_voice_model_download_title"
+            android:summary="@string/stadeum_voice_model_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_model_remove"
+            android:title="@string/stadeum_voice_model_remove_title"
+            android:summary="@string/stadeum_voice_model_remove_summary" />
+
+        <Preference
+            android:key="stadeum_voice_model_dev_path"
+            android:title="@string/stadeum_voice_model_dev_title"
+            android:summary="@string/stadeum_voice_model_dev_summary"
+            android:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_slm_category"
+        android:title="@string/stadeum_voice_slm_category">
+
+        <Preference
+            android:key="stadeum_voice_slm_status"
+            android:title="@string/stadeum_voice_slm_status_title"
+            android:summary="@string/stadeum_voice_slm_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_slm_download"
+            android:title="@string/stadeum_voice_slm_download_title"
+            android:summary="@string/stadeum_voice_slm_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_slm_remove"
+            android:title="@string/stadeum_voice_slm_remove_title"
+            android:summary="@string/stadeum_voice_slm_remove_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_tts_category"
+        android:title="@string/stadeum_voice_tts_category">
+
+        <Preference
+            android:key="stadeum_voice_tts_status"
+            android:title="@string/stadeum_voice_tts_status_title"
+            android:summary="@string/stadeum_voice_tts_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_tts_download"
+            android:title="@string/stadeum_voice_tts_download_title"
+            android:summary="@string/stadeum_voice_tts_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_tts_remove"
+            android:title="@string/stadeum_voice_tts_remove_title"
+            android:summary="@string/stadeum_voice_tts_remove_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_wake_word_category"
+        android:title="@string/stadeum_voice_wake_word_category">
+
+        <ListPreference
+            android:key="stadeum_voice_wake_word_mode"
+            android:title="@string/stadeum_voice_wake_word_mode_title"
+            android:entries="@array/stadeum_voice_wake_word_mode_entries"
+            android:entryValues="@array/stadeum_voice_wake_word_mode_values"
+            android:defaultValue="OFF" />
+
+        <Preference
+            android:key="stadeum_voice_kws_status"
+            android:title="@string/stadeum_voice_kws_status_title"
+            android:summary="@string/stadeum_voice_kws_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_kws_download"
+            android:title="@string/stadeum_voice_kws_download_title"
+            android:summary="@string/stadeum_voice_kws_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_kws_remove"
+            android:title="@string/stadeum_voice_kws_remove_title"
+            android:summary="@string/stadeum_voice_kws_remove_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_lock_screen_category"
+        android:title="@string/stadeum_voice_lock_screen_category">
+
+        <SwitchPreferenceCompat
+            android:key="stadeum_voice_lock_screen_enabled"
+            android:title="@string/stadeum_voice_lock_screen_enabled_title"
+            android:summary="@string/stadeum_voice_lock_screen_enabled_summary"
+            android:defaultValue="true" />
+
+        <Preference
+            android:key="stadeum_voice_voiceprint_enroll"
+            android:title="@string/stadeum_voice_voiceprint_enroll_title"
+            android:summary="@string/stadeum_voice_voiceprint_not_enrolled_summary" />
+
+        <Preference
+            android:key="stadeum_voice_voiceprint_reset"
+            android:title="@string/stadeum_voice_voiceprint_reset_title"
+            android:summary="@string/stadeum_voice_voiceprint_reset_summary" />
+
+        <Preference
+            android:key="stadeum_voice_speaker_status"
+            android:title="@string/stadeum_voice_speaker_status_title"
+            android:summary="@string/stadeum_voice_speaker_status_not_installed"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_speaker_download"
+            android:title="@string/stadeum_voice_speaker_download_title"
+            android:summary="@string/stadeum_voice_speaker_download_summary" />
+
+        <Preference
+            android:key="stadeum_voice_speaker_remove"
+            android:title="@string/stadeum_voice_speaker_remove_title"
+            android:summary="@string/stadeum_voice_speaker_remove_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_personalization_category"
+        android:title="@string/stadeum_voice_personalization_category">
+
+        <Preference
+            android:key="stadeum_voice_personal_vocab"
+            android:title="@string/stadeum_voice_personal_vocab_title" />
+
+        <Preference
+            android:key="stadeum_voice_personal_routines"
+            android:title="@string/stadeum_voice_personal_routines_title" />
+
+        <Preference
+            android:key="stadeum_voice_nightly_adapt"
+            android:title="@string/stadeum_voice_nightly_adapt_title"
+            android:summary="@string/stadeum_voice_nightly_adapt_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="stadeum_voice_audit_category"
+        android:title="@string/stadeum_voice_audit_category">
+
+        <Preference
+            android:key="stadeum_voice_audit_integrity"
+            android:title="@string/stadeum_voice_audit_integrity_title"
+            android:summary="@string/stadeum_voice_audit_integrity_checking"
+            android:selectable="false" />
+
+        <Preference
+            android:key="stadeum_voice_audit_open"
+            android:title="@string/stadeum_voice_audit_open_title"
+            android:summary="@string/stadeum_voice_audit_open_summary" />
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="stadeum_voice_privacy_footer"
+        android:title="@string/stadeum_voice_privacy_footer"
+        android:selectable="false" />
+</PreferenceScreen>

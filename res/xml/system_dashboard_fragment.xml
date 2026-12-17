@@ -113,6 +113,14 @@
             android:fragment="com.android.settings.gestures.GestureSettings"
             settings:controller="com.android.settings.gestures.GesturesSettingPreferenceController" />
 
+        <Preference
+            android:key="stadeum_voice_settings"
+            android:title="@string/stadeum_voice_settings_title"
+            android:summary="@string/stadeum_voice_settings_summary_not_installed"
+            android:icon="@drawable/ic_settings_mic"
+            android:fragment="com.android.settings.system.stadeumvoice.StadeumVoiceSettingsFragment"
+            settings:controller="com.android.settings.system.stadeumvoice.StadeumVoicePreferenceController" />
+
         <SwitchPreferenceCompat
             android:key="search_gesture_press_hold"
             android:title="@string/search_gesture_feature_title"

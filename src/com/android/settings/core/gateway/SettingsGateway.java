@@ -205,6 +205,8 @@ import com.android.settings.sound.MediaControlsSettings;
 import com.android.settings.supervision.SupervisionDashboardFragment;
 import com.android.settings.support.SupportDashboardActivity;
 import com.android.settings.system.ResetDashboardFragment;
+import com.android.settings.system.stadeumvoice.StadeumVoiceAuditLogFragment;
+import com.android.settings.system.stadeumvoice.StadeumVoiceSettingsFragment;
 import com.android.settings.system.ShadePanelsFragment;
 import com.android.settings.system.SystemDashboardFragment;
 import com.android.settings.tts.TextToSpeechSettings;
@@ -369,6 +371,8 @@ public class SettingsGateway {
             MainClear.class.getName(),
             MainClearConfirm.class.getName(),
             ResetDashboardFragment.class.getName(),
+            StadeumVoiceSettingsFragment.class.getName(),
+            StadeumVoiceAuditLogFragment.class.getName(),
             ComfortViewSettings.class.getName(),
             NightDisplaySettings.class.getName(),
             ManageDomainUrls.class.getName(),

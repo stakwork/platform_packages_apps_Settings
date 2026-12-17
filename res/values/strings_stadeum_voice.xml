@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stadeum_voice_settings_title">Stadeum Voice</string>
+    <string name="stadeum_voice_settings_summary_disabled">Disabled</string>
+    <string name="stadeum_voice_settings_summary_installed">Enabled · Offline voice model installed</string>
+    <string name="stadeum_voice_settings_summary_not_installed">Enabled · Download offline voice model (~55 MB)</string>
+
+    <!-- General toggles -->
+    <string name="stadeum_voice_general_category">General</string>
+    <string name="stadeum_voice_enabled_title">Enable Stadeum Voice</string>
+    <string name="stadeum_voice_enabled_summary">Allow on-device voice commands to read and change OS settings</string>
+    <string name="stadeum_voice_home_pill_title">Show home-screen voice pill</string>
+    <string name="stadeum_voice_home_pill_summary">Display the quick-launch voice pill in the home screen dock (synced with Home settings)</string>
+    <string name="stadeum_voice_spoken_replies_title">Spoken confirmations (TTS)</string>
+    <string name="stadeum_voice_spoken_replies_summary">Speak short offline confirmations after voice actions (requires offline voice pack)</string>
+
+    <!-- Confirmation policy -->
+    <string name="stadeum_voice_safety_category">Safety &amp; confirmation policy</string>
+    <string name="stadeum_voice_confirmation_policy_title">Confirmation strictness</string>
+    <string name="stadeum_voice_policy_standard_summary">Standard · Safe toggles run immediately with Undo; sensitive &amp; destructive actions require unlock and confirmation</string>
+    <string name="stadeum_voice_policy_strict_summary">Strict · Every state-changing action (including toggles) requires unlock and confirmation; read queries run immediately</string>
+    <string name="stadeum_voice_policy_paranoid_summary">Paranoid · Every state-changing action requires confirmation and lock-screen read queries are disabled</string>
+    <string name="stadeum_voice_policy_tiers_title">Action safety tiers</string>
+    <string name="stadeum_voice_policy_tiers_summary">READ: status queries · TOGGLE: reversible settings with Undo · SENSITIVE: GrapheneOS security &amp; privacy settings (USB-C, Exploit Protection, permissions, Private DNS, VPN) · DESTRUCTIVE: opens system confirmation screen only</string>
+
+    <string-array name="stadeum_voice_confirmation_policy_entries">
+        <item>Standard (confirm sensitive &amp; destructive)</item>
+        <item>Strict (confirm all changes including toggles)</item>
+        <item>Paranoid (confirm all &amp; block lock-screen reads)</item>
+    </string-array>
+    <string-array name="stadeum_voice_confirmation_policy_values" translatable="false">
+        <item>STANDARD</item>
+        <item>STRICT</item>
+        <item>PARANOID</item>
+    </string-array>
+
+    <!-- Offline model management -->
+    <string name="stadeum_voice_models_category">Offline speech recognition model</string>
+    <string name="stadeum_voice_model_status_title">English streaming ASR + Silero VAD</string>
+    <string name="stadeum_voice_model_status_installed">Installed (%1$s MB) · Ready for offline voice control</string>
+    <string name="stadeum_voice_model_status_not_installed">Not installed · Required for offline speech-to-text (~55 MB)</string>
+    <string name="stadeum_voice_model_status_downloading">Downloading %1$s…</string>
+    <string name="stadeum_voice_model_status_verifying">Verifying SHA-256 and installing…</string>
+    <string name="stadeum_voice_model_download_title">Download voice model</string>
+    <string name="stadeum_voice_model_redownload_title">Re-download voice model</string>
+    <string name="stadeum_voice_model_download_summary">Downloads Silero VAD and streaming English Zipformer int8 (~55 MB) with SHA-256 verification</string>
+    <string name="stadeum_voice_model_remove_title">Remove voice model</string>
+    <string name="stadeum_voice_model_remove_summary">Delete downloaded model files to free storage</string>
+    <string name="stadeum_voice_model_dev_title">Developer install path</string>
+    <string name="stadeum_voice_model_dev_summary">adb push &lt;pack-dir&gt; /data/system_ce/0/stadeum-voice/models/stadeum-asr-en-v1</string>
+    <string name="stadeum_voice_privacy_footer">Stadeum Voice runs 100% on-device in an isolated sandbox and holds zero internet permission. Models are downloaded only here in Settings, verified against pinned SHA-256 digests, and installed read-only.</string>
+    <string name="stadeum_voice_download_failed">Model download failed: %1$s</string>
+    <string name="stadeum_voice_download_complete">Voice model installed and verified</string>
+    <string name="stadeum_voice_model_removed">Voice model removed</string>
+
+    <!-- On-device AI planner (SLM) pack -->
+    <string name="stadeum_voice_slm_category">On-device AI planner (optional)</string>
+    <string name="stadeum_voice_slm_status_title">Qwen3 0.6B tool-calling model (Q4_K_M)</string>
+    <string name="stadeum_voice_slm_status_installed">Installed (%1$s MB) · Enables natural-language &amp; multi-step commands</string>
+    <string name="stadeum_voice_slm_status_not_installed">Not installed · Optional (~378 MB, requires 4 GB+ RAM &amp; 1 GB free storage)</string>
+    <string name="stadeum_voice_slm_download_title">Download AI planner model</string>
+    <string name="stadeum_voice_slm_redownload_title">Re-download AI planner model</string>
+    <string name="stadeum_voice_slm_download_summary">Downloads Qwen3-0.6B Q4_K_M GGUF (~378 MB) with SHA-256 &amp; RAM/storage fit check; auto-unloads when idle</string>
+    <string name="stadeum_voice_slm_remove_title">Remove AI planner model</string>
+    <string name="stadeum_voice_slm_remove_summary">Delete downloaded GGUF weights to free storage</string>
+
+    <!-- Offline spoken replies (TTS) pack -->
+    <string name="stadeum_voice_tts_category">Offline spoken voice (optional)</string>
+    <string name="stadeum_voice_tts_status_title">Piper English voice (Lessac int8)</string>
+    <string name="stadeum_voice_tts_status_installed">Installed (%1$s MB) · Ready for offline spoken replies</string>
+    <string name="stadeum_voice_tts_status_not_installed">Not installed · Optional (~20 MB)</string>
+    <string name="stadeum_voice_tts_download_title">Download offline voice pack</string>
+    <string name="stadeum_voice_tts_redownload_title">Re-download offline voice pack</string>
+    <string name="stadeum_voice_tts_download_summary">Downloads sherpa-onnx Piper VITS English int8 (~20 MB) with SHA-256 verification</string>
+    <string name="stadeum_voice_tts_remove_title">Remove offline voice pack</string>
+    <string name="stadeum_voice_tts_remove_summary">Delete downloaded TTS voice files</string>
+
+    <!-- Local action audit log -->
+    <string name="stadeum_voice_audit_category">Local action audit log</string>
+    <string name="stadeum_voice_audit_integrity_title">Audit chain integrity</string>
+    <string name="stadeum_voice_audit_integrity_checking">Checking SHA-256 hash chain…</string>
+    <string name="stadeum_voice_audit_integrity_valid">Verified intact · %1$d entries · head %2$s</string>
+    <string name="stadeum_voice_audit_integrity_empty">Verified intact · No actions recorded yet</string>
+    <string name="stadeum_voice_audit_integrity_tampered">Integrity warning · Chain mismatch at #%1$d (%2$s)</string>
+    <string name="stadeum_voice_audit_integrity_unavailable">Audit log provider unavailable</string>
+    <string name="stadeum_voice_audit_open_title">View action audit log</string>
+    <string name="stadeum_voice_audit_open_summary">Search append-only local history of voice actions, confirmations, and denials</string>
+    <string name="stadeum_voice_audit_viewer_title">Voice action audit log</string>
+    <string name="stadeum_voice_audit_search_hint">Search actions, outcomes, tiers, or details…</string>
+    <string name="stadeum_voice_audit_no_matches">No matching audit entries</string>
+
+    <!-- Hands-free wake word (KWS) -->
+    <string name="stadeum_voice_wake_word_category">Hands-free wake word (opt-in)</string>
+    <string name="stadeum_voice_wake_word_mode_title">Wake word activation</string>
+    <string name="stadeum_voice_wake_word_mode_off_summary">Off · Microphone never listens in the background</string>
+    <string name="stadeum_voice_wake_word_mode_screen_on_summary">Screen on · Listens for \"Hey Peel\" / \"Hey Stadeum\" while unlocked or screen is on (mic indicator shown; stop anytime via Quick Settings)</string>
+    <string name="stadeum_voice_wake_word_mode_charging_summary">While charging · Listens for wake word only when plugged in (mic indicator shown; stop anytime via Quick Settings)</string>
+    <string name="stadeum_voice_wake_word_mode_both_summary">Screen on or charging · Listens for wake word when screen is on or charging (stop anytime via Quick Settings)</string>
+    <string-array name="stadeum_voice_wake_word_mode_entries">
+        <item>Off</item>
+        <item>Screen on</item>
+        <item>While charging</item>
+        <item>Screen on or charging</item>
+    </string-array>
+    <string-array name="stadeum_voice_wake_word_mode_values" translatable="false">
+        <item>OFF</item>
+        <item>SCREEN_ON</item>
+        <item>CHARGING</item>
+        <item>SCREEN_ON_OR_CHARGING</item>
+    </string-array>
+    <string name="stadeum_voice_kws_status_title">Wake-word model (Zipformer KWS)</string>
+    <string name="stadeum_voice_kws_status_installed">Installed (%1$s MB) · Ready for offline wake word</string>
+    <string name="stadeum_voice_kws_status_not_installed">Not installed · Optional (~17 MB)</string>
+    <string name="stadeum_voice_kws_download_title">Download wake-word model</string>
+    <string name="stadeum_voice_kws_redownload_title">Re-download wake-word model</string>
+    <string name="stadeum_voice_kws_download_summary">Downloads sherpa-onnx English Zipformer KWS (~17 MB) with SHA-256 verification</string>
+    <string name="stadeum_voice_kws_remove_title">Remove wake-word model</string>
+    <string name="stadeum_voice_kws_remove_summary">Delete downloaded wake-word files</string>
+
+    <!-- Lock-screen voice & personal voiceprint -->
+    <string name="stadeum_voice_lock_screen_category">Lock-screen voice &amp; speaker verification</string>
+    <string name="stadeum_voice_lock_screen_enabled_title">Allow lock-screen voice mode</string>
+    <string name="stadeum_voice_lock_screen_enabled_summary">Verified owner voice can run read queries and safe utilities (flashlight, volume, timer) on the lock screen; sensitive actions always require biometric/PIN unlock</string>
+    <string name="stadeum_voice_voiceprint_enroll_title">Enroll owner voiceprint</string>
+    <string name="stadeum_voice_voiceprint_enrolled_summary">Owner voiceprint enrolled locally (Android Keystore AES-GCM) · Tap to re-enroll</string>
+    <string name="stadeum_voice_voiceprint_not_enrolled_summary">Not enrolled · Record 3 short phrases to recognize your voice on the lock screen</string>
+    <string name="stadeum_voice_voiceprint_reset_title">Reset owner voiceprint</string>
+    <string name="stadeum_voice_voiceprint_reset_summary">Delete locally stored encrypted voiceprint embeddings</string>
+    <string name="stadeum_voice_voiceprint_reset_done">Owner voiceprint deleted</string>
+    <string name="stadeum_voice_speaker_status_title">Speaker verification model (3D-Speaker)</string>
+    <string name="stadeum_voice_speaker_status_installed">Installed (%1$s MB) · Ready for lock-screen speaker verification</string>
+    <string name="stadeum_voice_speaker_status_not_installed">Not installed · Optional (~25 MB)</string>
+    <string name="stadeum_voice_speaker_download_title">Download speaker verification model</string>
+    <string name="stadeum_voice_speaker_redownload_title">Re-download speaker verification model</string>
+    <string name="stadeum_voice_speaker_download_summary">Downloads sherpa-onnx 3D-Speaker ERes2Net (~25 MB) with SHA-256 verification</string>
+    <string name="stadeum_voice_speaker_remove_title">Remove speaker verification model</string>
+    <string name="stadeum_voice_speaker_remove_summary">Delete downloaded speaker verification files</string>
+
+    <!-- Personal vocabulary, routines & nightly on-device adaptation -->
+    <string name="stadeum_voice_personalization_category">Personal vocabulary &amp; routines</string>
+    <string name="stadeum_voice_personal_vocab_title">Personal vocabulary &amp; pronunciation</string>
+    <string name="stadeum_voice_personal_vocab_summary">%1$d custom terms stored encrypted on-device · Tap to add</string>
+    <string name="stadeum_voice_personal_vocab_dialog_hint">Phrase (or phrase=misheard alias), e.g. Stadeum=stadium</string>
+    <string name="stadeum_voice_personal_vocab_saved">Saved personal vocabulary term</string>
+    <string name="stadeum_voice_personal_routines_title">Custom voice routines</string>
+    <string name="stadeum_voice_personal_routines_summary">%1$d custom routines stored encrypted on-device · Tap to add</string>
+    <string name="stadeum_voice_personal_routines_dialog_hint">trigger: cmd1; cmd2 (e.g. goodnight: dim screen to 10%; turn on do not disturb)</string>
+    <string name="stadeum_voice_personal_routines_saved">Saved custom voice routine</string>
+    <string name="stadeum_voice_nightly_adapt_title">Nightly on-device adaptation</string>
+    <string name="stadeum_voice_nightly_adapt_summary">Compiles local hotwords while charging and idle with zero cloud uploads · Tap to run now</string>
+    <string name="stadeum_voice_nightly_adapt_done">Compiled %1$d local hotwords on-device</string>
+</resources>
